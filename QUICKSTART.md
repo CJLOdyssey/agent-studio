@@ -5,7 +5,7 @@
 | # | 方式 | 后端 | 前端 | 数据库 | Redis |
 |---|------|------|------|--------|-------|
 | 1 | 🐳 本地 Docker | **8080** | **5173** | Docker | Docker |
-| 2 | 🔀 混合模式 | **8091** | **5174** | Docker | Docker |
+| 2 | 🔀 混合模式 | **8091** | **5177** | Docker | Docker |
 | 3 | ☁️ 云 Docker | 远程 | 远程 | 远程 | 远程 |
 
 ---
@@ -55,9 +55,9 @@ journalctl --user -u agent-studio-backend -f    # 实时日志
 # 服务文件：~/.config/systemd/user/agent-studio-backend.service（已 enable，Restart=always 崩溃自动拉起）
 # 备用（无 systemd）：make dev-backend  或  PORT=8082 make dev-backend（E2E 专用）
 
-# ④ 前端开发服务器（端口 5174，热更新；vite proxy 已指向 8091）
+# ④ 前端开发服务器（端口 5177，热更新；vite proxy 已指向 8091）
 cd frontend && npm run dev
-# → http://localhost:5174
+# → http://localhost:5177
 ```
 
 ### 启动问题排查
@@ -94,6 +94,29 @@ docker compose -f docker/compose.base.yml -f docker/compose.prod.yml up -d --for
 |------|------|
 | 前端 | https://your-domain.com/ |
 | 后端 API | https://your-domain.com:8080 |
+
+---
+
+## 4. 🚀 PaaS 一键部署
+
+> 仓库根目录的 `render.yaml`（Render Blueprint）拉起 Postgres + API + Celery；
+> 导入后在 Dashboard 补 secrets（Upstash Redis 连接串、API keys）。
+
+```bash
+# render.com → Dashboard → New + Blueprint → 指向本仓库根目录
+# 前端挂 Vercel / Netlify（SPA 静态 + rewrites 到后端域名），
+# CORS_ORIGIN 填前端域名
+```
+
+| 服务 | 平台 |
+|------|------|
+| 数据库 | Render Postgres（镜像 compose 的 pgvector/pg16） |
+| Redis | Upstash（serverless，串填 REDIS_URL） |
+| 后端 API / Celery / beat | Render worker/web（Docker，部署自动跑迁移） |
+| 前端 | Vercel / Netlify（SPA 静态） |
+
+> Railway / Fly.io：`railway launch` / `fly launch` 从仓库根起
+> （monorepo 需各服务指定 rootDir）。
 
 ---
 
