@@ -99,5 +99,18 @@ docker compose -f docker/compose.base.yml -f docker/compose.prod.yml up -d --for
 
 ## ⚙️ 注意事项
 
-- 混合模式启动前需先安装依赖：`cd frontend && npm install` + `pip install -r requirements.txt`
-- 代理配置：前端 Vite 开发服务器通过 `VITE_API_BASE_URL` 指定后端地址；生产环境通过 nginx 反向代理
+- 混合模式启动前需先安装依赖（唯一来源：pyproject.toml + uv.lock）：
+  - `uv sync`（推荐；含开发工具）或 `uv sync --extra dev`（仅运行时+测试工具）
+  - 前端：`cd frontend && npm install`
+- 环境变量：`.env` 由应用启动时自动加载（优先级：Shell 环境变量 > .env）。
+  与文档一致的位置是**仓库根目录**（`cp .env.example .env` 即落点）；
+  历史部署若放在 `backend/src/.env` 也仍兼容。行内注释（`KEY=v  # 说明`）
+  与 UTF-8 编码均已支持，Windows 无需设置 `PYTHONUTF8`。
+- 代理配置：前端 Vite 开发服务器通过 `VITE_API_BASE_URL` 指定后端地址（默认 http://localhost:8091，混合模式开箱即用）；生产环境通过 nginx 反向代理。
+- ⚠️ Windows 手动启动后端时需带 `PYTHONPATH=backend/src`：
+  `PYTHONPATH=backend/src .venv/Scripts/python.exe -m uvicorn core.app:app --port 8091`
+  （正式环境请优先 systemd / `make dev-backend`，脚本已内置路径）
+- 🪟 Windows 裸机一键启动（可选本地脚本，不入库）：`ops/start-dev.ps1`
+  自动起 PG/Redis/建库迁移/后端/Celery/前端 + 健康轮询；用法见脚本头部注释。
+  Linux/macOS 不用它，走上方 systemd / Makefile / Docker 路径。
+- 生产部署不要用本指南的混合模式：直接 `docker compose -f docker/compose.base.yml -f docker/compose.prod.yml up -d`

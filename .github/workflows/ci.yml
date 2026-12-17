@@ -49,7 +49,7 @@ jobs:
               - 'backend/**'
               - 'backend/tests/**'
               - 'pyproject.toml'
-              - 'requirements.txt'
+              - 'uv.lock'
               - 'backend/alembic/**'
 
   # ── Frontend ──────────────────────────────────────────────────────────────
@@ -205,7 +205,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      # ci-runner 镜像预装 ruff 版本可能与 requirements 不一致（旧版 isort 规则差异
+      # ci-runner 镜像预装 ruff 版本可能与 uv.lock 不一致（旧版 isort 规则差异
       # 导致大量误报 I001），显式对齐项目锁定的 ruff 版本。
       - run: pip install ruff==0.15.14 --quiet
       - run: ruff check backend/ --exclude='backend/tests/,backend/alembic/,backend/stubs/'
@@ -228,7 +228,8 @@ jobs:
       image: ghcr.io/cjlodyssey/agent-studio/ci-runner:latest
     steps:
       - uses: actions/checkout@v4
-      - run: pip-audit --strict --progress-spinner=off -r requirements.txt
+      - run: uv lock --check
+      - run: uv export --frozen --all-extras --no-hashes --format requirements-txt --output-file /tmp/req.txt && pip-audit --strict --progress-spinner=off -r /tmp/req.txt
       - run: bandit -c pyproject.toml -r backend/ -ll
 
   # ── Backend Tests (pytest-split 按历史耗时自动分片, 每个 shard 内 xdist worksteal 并行) ──
@@ -247,7 +248,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install dependencies
-        run: pip install --no-compile -r requirements.txt pytest-split --quiet
+        run: uv sync --frozen --all-extras --quiet
       - name: Run unit tests (shard ${{ matrix.shard }} of 10)
         shell: bash
         env:
@@ -339,9 +340,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "${{ env.PYTHON_VERSION }}"
-          cache: pip
-          cache-dependency-path: requirements.txt
-      - run: pip install --no-compile -r requirements.txt --quiet
+          cache: uv
+          cache-dependency-path: uv.lock
+      - run: uv sync --frozen --all-extras --quiet
       - name: Download coverage report
         uses: actions/download-artifact@v4
         with:
@@ -438,9 +439,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "${{ env.PYTHON_VERSION }}"
-          cache: pip
-          cache-dependency-path: requirements.txt
-      - run: pip install --no-compile -r requirements.txt --quiet
+          cache: uv
+          cache-dependency-path: uv.lock
+      - run: uv sync --frozen --all-extras --quiet
       - name: Preflight check
         run: DATABASE_URL=postgresql+asyncpg://postgres:postgres@localhost:5432/backend PYTHONPATH=backend/src python3 scripts/dev/preflight.py
       - name: Start backend
@@ -523,14 +524,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "${{ env.PYTHON_VERSION }}"
-          cache: pip
-          cache-dependency-path: requirements.txt
+          cache: uv
+          cache-dependency-path: uv.lock
       - uses: actions/setup-node@v4
         with:
           node-version: "${{ env.NODE_VERSION }}"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - run: pip install --no-compile -r requirements.txt --quiet
+      - run: uv sync --frozen --all-extras --quiet
       - run: npm ci --prefer-offline --no-audit
         working-directory: frontend
       - run: npx playwright install chromium --with-deps
@@ -670,9 +671,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "${{ env.PYTHON_VERSION }}"
-          cache: pip
-          cache-dependency-path: requirements.txt
-      - run: pip install --no-compile -r requirements.txt --quiet
+          cache: uv
+          cache-dependency-path: uv.lock
+      - run: uv sync --frozen --all-extras --quiet
       - run: pip install locust --quiet
       - name: Start backend
         run: |

@@ -9,11 +9,16 @@ ARG PIP_TRUSTED_HOST=pypi.tuna.tsinghua.edu.cn
 FROM python:3.12-slim AS builder
 ARG PIP_INDEX_URL
 ARG PIP_TRUSTED_HOST
+# 依赖唯一来源：pyproject.toml + uv.lock（uv export 冻结导出，等价旧 requirements-prod.txt）
 RUN apt-get update && apt-get install -y --no-install-recommends gcc && rm -rf /var/lib/apt/lists/*
-COPY requirements-prod.txt .
-RUN pip install --prefix=/install --no-cache-dir -r requirements-prod.txt \
-    --index-url ${PIP_INDEX_URL} \
-    --trusted-host ${PIP_TRUSTED_HOST}
+COPY pyproject.toml uv.lock ./
+RUN pip install --no-cache-dir uv \
+        --index-url ${PIP_INDEX_URL} \
+        --trusted-host ${PIP_TRUSTED_HOST} \
+    && uv export --frozen --no-hashes --format requirements-txt --output-file /tmp/req.txt \
+    && pip install --prefix=/install --no-cache-dir -r /tmp/req.txt \
+        --index-url ${PIP_INDEX_URL} \
+        --trusted-host ${PIP_TRUSTED_HOST}
 
 # ── Stage 2: runtime ──
 FROM python:3.12-slim

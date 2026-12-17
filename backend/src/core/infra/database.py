@@ -3,7 +3,6 @@
 import os
 import time
 from collections.abc import AsyncIterator
-from pathlib import Path
 from typing import Any
 
 from db.base import Base
@@ -19,6 +18,7 @@ from sqlalchemy.ext.asyncio import (
 )
 from sqlalchemy.pool import NullPool
 
+from core.infra.env import load_env_file
 from core.infra.logging_config import get_logger
 
 logger = get_logger(__name__)
@@ -26,18 +26,9 @@ logger = get_logger(__name__)
 # 超过该阈值（秒）的查询会以 warning 级别记录
 SLOW_QUERY_THRESHOLD = 0.5
 
-# 以 .env 作为兜底 —— 绝不覆盖已设置的环境变量（标准 dotenv 语义）。
-# 避免测试夹具（在导入 core 模块前设置了如 AUTH_MODE=legacy）被 backend/.env 静默覆盖。
-_env_file = Path(__file__).resolve().parent.parent.parent / ".env"
-if _env_file.exists():
-    for _line in _env_file.read_text().splitlines():
-        _line = _line.strip()
-        if _line and not _line.startswith("#") and "=" in _line:
-            _key, _, _value = _line.partition("=")
-            _key = _key.strip()
-            _value = _value.strip().strip('"').strip("'")
-            if _key:
-                os.environ.setdefault(_key, _value)
+# 以 .env 作为兜底 —— 由统一加载器 core/infra/env.py 完成（标准 dotenv 语义：
+# 绝不覆盖已设置的环境变量，避免测试夹具在导入 core 模块前设置的值被 .env 覆盖）。
+load_env_file()
 
 DATABASE_URL = os.environ.get(
     "DATABASE_URL",

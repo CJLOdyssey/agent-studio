@@ -12,7 +12,8 @@ on:
   push:
     branches: [main]
     paths:
-      - requirements.txt
+      - uv.lock
+      - pyproject.toml
       - frontend/package-lock.json
       - .github/ci-image/Dockerfile
 

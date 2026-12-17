@@ -1,24 +1,17 @@
 """通过环境变量与 .env 文件加载团队配置。"""
 
 import os
-from pathlib import Path
 
 from pydantic import BaseModel, Field
 
+from core.infra.env import load_env_file  # noqa: E402  (导入即加载 .env)
 from core.infra.logging_config import get_logger
 
-logger = get_logger(__name__)
+# 统一加载器（UTF-8 显式编码、剥离行内注释、多路径候选、标准 dotenv 语义）；
+# 详见 core/infra/env.py。此处不再内联解析，避免两处实现漂移。
+load_env_file()
 
-_env_file = Path(__file__).parent.parent / ".env"
-if _env_file.exists():
-    for line in _env_file.read_text().splitlines():
-        line = line.strip()
-        if line and not line.startswith("#") and "=" in line:
-            key, _, value = line.partition("=")
-            key = key.strip()
-            value = value.strip().strip('"').strip("'")
-            if key and key not in os.environ:
-                os.environ[key] = value
+logger = get_logger(__name__)
 
 
 class TeamConfig(BaseModel):

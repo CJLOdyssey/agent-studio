@@ -20,10 +20,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       | tar -xJ -C /usr/local --strip-components=1 \
     && npm --version && node --version
 
-# Pre-install Python dependencies
-COPY requirements.txt /tmp/
-ARG CACHEBUST=1
-RUN pip install --no-compile -r /tmp/requirements.txt --quiet
+# Pre-install Python dependencies（唯一来源：pyproject.toml + uv.lock）
+COPY pyproject.toml uv.lock /tmp/
+RUN pip install --no-compile uv --quiet \
+    && uv export --frozen --all-extras --no-hashes --format requirements-txt --output-file /tmp/req.txt \
+    && pip install --no-compile -r /tmp/req.txt --quiet
 RUN pip install --no-compile playwright locust --quiet
 
 # Pre-install Node dependencies
@@ -52,6 +53,6 @@ WORKDIR /
 RUN rm -rf /tmp/frontend-build
 
 # Cleanup
-RUN rm -rf /tmp/requirements.txt /tmp/frontend
+RUN rm -rf /tmp/req.txt /tmp/frontend
 
 WORKDIR /workspace

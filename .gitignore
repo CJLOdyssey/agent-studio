@@ -79,6 +79,11 @@ frontend/test-results/
 checkpoints.db
 uploads/
 data/cost_budget.json
+.dev/
+celerybeat-schedule*
 
 # ── 开发文档（非公共仓库内容，忽略不删除）──────────────────────────────
 /docs/
+
+# ── 本地开发 Ops（机器相关启动脚本，不入库；Linux 走 Makefile/systemd）──
+/ops/
