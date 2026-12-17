@@ -228,8 +228,8 @@ jobs:
       image: ghcr.io/cjlodyssey/agent-studio/ci-runner:latest
     steps:
       - uses: actions/checkout@v4
-      - run: uv lock --check
-      - run: uv export --frozen --all-extras --no-hashes --format requirements-txt --output-file /tmp/req.txt && pip-audit --strict --progress-spinner=off -r /tmp/req.txt
+      - run: pip install uv --quiet && uv lock --check
+      - run: pip install uv --quiet && uv export --frozen --no-hashes --format requirements-txt --output-file /tmp/req.txt && pip-audit --strict --progress-spinner=off -r /tmp/req.txt
       - run: bandit -c pyproject.toml -r backend/ -ll
 
   # ── Backend Tests (pytest-split 按历史耗时自动分片, 每个 shard 内 xdist worksteal 并行) ──
@@ -342,7 +342,7 @@ jobs:
           python-version: "${{ env.PYTHON_VERSION }}"
           cache: uv
           cache-dependency-path: uv.lock
-      - run: uv sync --frozen --all-extras --quiet
+      - run: pip install uv --quiet && uv sync --frozen --all-extras --quiet
       - name: Download coverage report
         uses: actions/download-artifact@v4
         with:
@@ -441,7 +441,7 @@ jobs:
           python-version: "${{ env.PYTHON_VERSION }}"
           cache: uv
           cache-dependency-path: uv.lock
-      - run: uv sync --frozen --all-extras --quiet
+      - run: pip install uv --quiet && uv sync --frozen --all-extras --quiet
       - name: Preflight check
         run: DATABASE_URL=postgresql+asyncpg://postgres:postgres@localhost:5432/backend PYTHONPATH=backend/src python3 scripts/dev/preflight.py
       - name: Start backend
@@ -531,7 +531,7 @@ jobs:
           node-version: "${{ env.NODE_VERSION }}"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - run: uv sync --frozen --all-extras --quiet
+      - run: pip install uv --quiet && uv sync --frozen --all-extras --quiet
       - run: npm ci --prefer-offline --no-audit
         working-directory: frontend
       - run: npx playwright install chromium --with-deps
@@ -673,7 +673,7 @@ jobs:
           python-version: "${{ env.PYTHON_VERSION }}"
           cache: uv
           cache-dependency-path: uv.lock
-      - run: uv sync --frozen --all-extras --quiet
+      - run: pip install uv --quiet && uv sync --frozen --all-extras --quiet
       - run: pip install locust --quiet
       - name: Start backend
         run: |

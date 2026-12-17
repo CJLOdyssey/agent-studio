@@ -39,7 +39,7 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - run: uv sync --frozen --all-extras --quiet
+      - run: pip install uv --quiet && uv sync --frozen --all-extras --quiet
       - run: npm ci --prefer-offline --no-audit
         working-directory: frontend
       - run: npx playwright install chromium --with-deps
