@@ -248,7 +248,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install dependencies
-        run: uv sync --frozen --all-extras --quiet
+        run: pip install uv --quiet && uv sync --frozen --all-extras --quiet
       - name: Run unit tests (shard ${{ matrix.shard }} of 10)
         shell: bash
         env:
