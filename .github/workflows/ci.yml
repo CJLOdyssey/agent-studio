@@ -231,8 +231,25 @@ jobs:
       - name: Install uv (容器镜像内未预装)
         run: python3 -m pip install --quiet --disable-pip-version-check uv
       - run: uv lock --check
-      # orjson 3.13.0 是上游最新版，4 条 PYSEC 暂无修复版本（mcp 依赖），受控豁免并跟踪上游
-      - run: |
+      # 豁免说明：orjson 3.13.0 是 PyPI 当前最新版，PYSEC-2026-4403/4404/4405/4406 尚无修复版本，
+      # 该包由 langgraph-checkpoint-postgres 间接引入（非直接依赖）。--strict 保留，其余漏洞照常拦截。
+      # 一旦 orjson 升到修复版本，下面的守卫步骤会失败，提示删除这 4 条 --ignore-vuln。
+      - name: Guard orjson audit exemption
+        run: |
+          set -euo pipefail
+          LOCKED_ORJSON=$(python3 - <<'EOF'
+          import tomllib
+          lock = tomllib.load(open("uv.lock", "rb"))
+          print(next(p["version"] for p in lock["package"] if p["name"] == "orjson"))
+          EOF
+          )
+          echo "uv.lock 中的 orjson 版本：$LOCKED_ORJSON"
+          if [ "$LOCKED_ORJSON" != "3.13.0" ]; then
+            echo "::error::orjson 已更新为 $LOCKED_ORJSON，请确认 4 条 PYSEC 是否已被修复版本覆盖，并删除 pip-audit 中对应的 --ignore-vuln"
+            exit 1
+          fi
+      - name: Audit python dependencies
+        run: |
           uv export --frozen --all-extras --no-hashes --format requirements-txt --output-file /tmp/req.txt
           pip-audit --strict --progress-spinner=off -r /tmp/req.txt \
             --ignore-vuln PYSEC-2026-4403 \
