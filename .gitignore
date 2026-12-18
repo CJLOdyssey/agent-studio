@@ -75,6 +75,10 @@ coverage.json
 frontend/.auth/
 frontend/test-results/
 
+# ── Vitest JSON 报告（本地临时产物，不入库）───────────────────────────────
+shard*.json
+vitest-result.json
+
 # ── Runtime Artifacts ─────────────────────────────────────────────────────
 checkpoints.db
 uploads/

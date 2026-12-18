@@ -67,7 +67,7 @@
 | 模式 | 后端 | 前端 | 数据库 | Redis | 用途 |
 |------|------|------|--------|-------|------|
 | 🐳 全容器化 | `8080` | `5173` | Docker | Docker | 一键拉起全部服务 |
-| 🔀 混合模式 | `8091` | `5174` | Docker | Docker | 日常开发（后端 systemd 守护 + 前端热更新） |
+| 🔀 混合模式 | `8091` | `5177` | Docker | Docker | 日常开发（后端 systemd 守护 + 前端热更新） |
 | ☁️ 云 Docker | 远程 | 远程 | 远程 | 远程 | 生产部署 |
 
 ### 全容器化（最省事）
@@ -97,9 +97,9 @@ systemctl --user status  agent-studio-backend   # 查看状态
 journalctl --user -u agent-studio-backend -f    # 实时日志
 # 服务文件：~/.config/systemd/user/agent-studio-backend.service（已 enable，Restart=always 崩溃自动拉起）
 
-# ③ 前端开发服务器（端口 5174，热更新；vite proxy 已指向 8091）
+# ③ 前端开发服务器（端口 5177，热更新；vite proxy 已指向 8091）
 cd frontend && npm run dev
-# → http://localhost:5174
+# → http://localhost:5177
 ```
 
 > **必填变量**：`DEEPSEEK_API_KEY`（LLM 推理）、`AUTH_SECRET`（JWT 签名，≥32 字符）、`KEY_VAULT_SECRET`（密钥加密，≥32 字符）。完整列表见 [环境变量](#-环境变量)。
