@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { Suspense, lazy, useEffect } from 'react';
+import { BrowserRouter, Navigate, Routes, Route } from 'react-router-dom';
 import { ErrorBoundary, type FallbackProps } from 'react-error-boundary';
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { StyleProvider } from '@ant-design/cssinjs';
@@ -11,6 +11,19 @@ import { prefetchAgents } from './api/hooks';
 import Logger from './utils/logger';
 import { useSettings } from './contexts/SettingsContext';
 import type * as React from 'react';
+
+// 管理类页面按需加载：不进入会话页首屏包，避免拖慢聊天首屏
+const WorkstationRoute = lazy(() => import('./pages/WorkstationRoute'));
+const ApiSettingsPage = lazy(() => import('./pages/ApiSettingsPage'));
+const AdminModelsPage = lazy(() => import('./pages/AdminModelsPage'));
+
+function PageFallback() {
+  return (
+    <div className="flex h-screen w-screen items-center justify-center bg-[var(--color-surface)] text-sm text-[var(--color-text-muted)]">
+      加载中…
+    </div>
+  );
+}
 
 const CSS_VARS = {
   accent: '--color-accent',
@@ -166,6 +179,48 @@ function ThemedApp() {
                     </ErrorBoundary>
                   }
                 />
+                <Route
+                  path="/workstation"
+                  element={
+                    <ErrorBoundary FallbackComponent={Fallback} onError={logError}>
+                      <Suspense fallback={<PageFallback />}>
+                        <WorkstationRoute />
+                      </Suspense>
+                    </ErrorBoundary>
+                  }
+                />
+                <Route
+                  path="/workstation/:tab"
+                  element={
+                    <ErrorBoundary FallbackComponent={Fallback} onError={logError}>
+                      <Suspense fallback={<PageFallback />}>
+                        <WorkstationRoute />
+                      </Suspense>
+                    </ErrorBoundary>
+                  }
+                />
+                <Route
+                  path="/settings/api"
+                  element={
+                    <ErrorBoundary FallbackComponent={Fallback} onError={logError}>
+                      <Suspense fallback={<PageFallback />}>
+                        <ApiSettingsPage />
+                      </Suspense>
+                    </ErrorBoundary>
+                  }
+                />
+                <Route path="/admin" element={<Navigate to="/admin/models" replace />} />
+                <Route
+                  path="/admin/models"
+                  element={
+                    <ErrorBoundary FallbackComponent={Fallback} onError={logError}>
+                      <Suspense fallback={<PageFallback />}>
+                        <AdminModelsPage />
+                      </Suspense>
+                    </ErrorBoundary>
+                  }
+                />
+                <Route path="/admin/*" element={<Navigate to="/admin/models" replace />} />
                 <Route
                   path="*"
                   element={

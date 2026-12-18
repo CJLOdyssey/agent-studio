@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import ApiManagementModal from '../ApiManagementModal';
+import ApiManagementPanel from '../ApiManagementPanel';
 import { TestProviders } from '../../../../test/setup';
 
 vi.mock('react-i18next', async () => {
@@ -24,14 +24,13 @@ vi.mock('lucide-react', () => ({
   Key: () => <span data-testid="icon-key" />,
   Server: () => <span data-testid="icon-server" />,
   Globe: () => <span data-testid="icon-globe" />,
-  X: () => <span data-testid="icon-x" />,
 }));
 
-vi.mock('../ApiProviderTab', () => ({
+vi.mock('../../modals/ApiProviderTab', () => ({
   default: () => <div data-testid="api-provider-tab">Provider Tab</div>,
 }));
 
-vi.mock('../ApiUsageTab', () => ({
+vi.mock('../../modals/ApiUsageTab', () => ({
   default: () => <div data-testid="api-usage-tab">Usage Tab</div>,
 }));
 
@@ -41,14 +40,14 @@ const modelSelectorProps = vi.hoisted(() => ({
   } | null,
 }));
 
-vi.mock('../ModelSelector', () => ({
+vi.mock('../../modals/ModelSelector', () => ({
   default: (props: { models: Array<{ model: string; keyId: string; type?: string }> }) => {
     modelSelectorProps.current = props;
     return <div data-testid="model-selector">Model Selector</div>;
   },
 }));
 
-vi.mock('../ProviderEditModal', () => ({
+vi.mock('../../modals/ProviderEditModal', () => ({
   default: () => <div data-testid="provider-edit-modal">Edit Modal</div>,
 }));
 
@@ -63,22 +62,19 @@ vi.mock('../../../../api/client', () => ({
   ])),
 }));
 
-describe('ApiManagementModal', { tags: ['integration'] }, () => {
+describe('ApiManagementPanel', { tags: ['integration'] }, () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
   });
 
-  it('should render title and all tabs', async () => {
+  it('should render all sub tabs', async () => {
     render(
       <TestProviders>
-        <ApiManagementModal onClose={vi.fn()} />
+        <ApiManagementPanel />
       </TestProviders>,
     );
 
-    await waitFor(() => {
-      expect(screen.getByText('API 管理')).toBeInTheDocument();
-    });
     await waitFor(() => {
       expect(screen.getByText('API')).toBeInTheDocument();
     });
@@ -90,7 +86,7 @@ describe('ApiManagementModal', { tags: ['integration'] }, () => {
   it('should switch between tabs when clicking tab buttons', async () => {
     render(
       <TestProviders>
-        <ApiManagementModal onClose={vi.fn()} />
+        <ApiManagementPanel />
       </TestProviders>,
     );
 
@@ -108,48 +104,12 @@ describe('ApiManagementModal', { tags: ['integration'] }, () => {
     expect(screen.getByTestId('api-provider-tab')).toBeInTheDocument();
   });
 
-  it('should close modal when close button is clicked', async () => {
-    const onClose = vi.fn();
-    render(
-      <TestProviders>
-        <ApiManagementModal onClose={onClose} />
-      </TestProviders>,
-    );
-
-    await waitFor(() => {
-      expect(screen.getByText('API 管理')).toBeInTheDocument();
-    });
-
-    const closeBtn = screen.getByRole('dialog').querySelector('button[aria-label]');
-    expect(closeBtn).not.toBeNull();
-    fireEvent.click(closeBtn!);
-    expect(onClose).toHaveBeenCalledTimes(1);
-  });
-
-  it('should close modal on overlay click', async () => {
-    const onClose = vi.fn();
-    render(
-      <TestProviders>
-        <ApiManagementModal onClose={onClose} />
-      </TestProviders>,
-    );
-
-    await waitFor(() => {
-      expect(screen.getByText('API 管理')).toBeInTheDocument();
-    });
-
-    const overlay = screen.getByRole('dialog').parentElement;
-    expect(overlay).not.toBeNull();
-    fireEvent.click(overlay!);
-    expect(onClose).toHaveBeenCalledTimes(1);
-  });
-
   it('should load keys on mount', async () => {
     const { listKeys } = await vi.importMock<typeof import('../../../../api/client')>('../../../../api/client');
 
     render(
       <TestProviders>
-        <ApiManagementModal onClose={vi.fn()} />
+        <ApiManagementPanel />
       </TestProviders>,
     );
 
@@ -164,7 +124,7 @@ describe('ApiManagementModal', { tags: ['integration'] }, () => {
 
     render(
       <TestProviders>
-        <ApiManagementModal onClose={vi.fn()} />
+        <ApiManagementPanel />
       </TestProviders>,
     );
 
@@ -183,7 +143,7 @@ describe('ApiManagementModal', { tags: ['integration'] }, () => {
 
     render(
       <TestProviders>
-        <ApiManagementModal onClose={vi.fn()} />
+        <ApiManagementPanel />
       </TestProviders>,
     );
 

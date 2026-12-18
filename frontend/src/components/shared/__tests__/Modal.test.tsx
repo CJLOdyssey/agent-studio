@@ -88,10 +88,24 @@ describe('Modal', { tags: ['unit'] }, () => {
     expect(onClose).toHaveBeenCalled();
   });
 
-  it('calls onClose on overlay click', () => {
+  it('does not close on overlay click by default', () => {
     render(
       <TestProviders>
         <Modal title="Test" onClose={onClose}>
+          <p>Content</p>
+        </Modal>
+      </TestProviders>,
+    );
+    const overlay = screen.getByText('Test').closest('[role="dialog"]')?.parentElement;
+    if (!overlay) throw new Error('dialog overlay not found');
+    fireEvent.click(overlay);
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('closes on overlay click when closeOnBackdrop is enabled', () => {
+    render(
+      <TestProviders>
+        <Modal title="Test" onClose={onClose} closeOnBackdrop>
           <p>Content</p>
         </Modal>
       </TestProviders>,

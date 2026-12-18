@@ -5,6 +5,7 @@ import { fetchWorkflow } from '../../../../api/client';
 import { listTeams } from '../../../../api/client/teams';
 import type { WorkflowConfig, WorkflowSummary } from '../../../../types/AgentStudio';
 import { t } from './locales';
+import { useUnsavedChanges } from '../../../../contexts/UnsavedChangesContext';
 
 interface TeamItem {
   id: string;
@@ -28,6 +29,10 @@ export default function WorkflowManagement() {
   const [config, setConfig] = useState<WorkflowConfig | null>(null);
   const [loading, setLoading] = useState(false);
   const dirtyRef = useRef(false);
+  // 把编辑器脏状态上报给页面壳，切换模块 / 返回会话时会被拦截
+  const { setDirty } = useUnsavedChanges();
+
+  useEffect(() => () => setDirty(false), [setDirty]);
 
   useEffect(() => { listTeams().then((d) => setTeams(d as TeamItem[])).catch(() => {}); }, []);
 
@@ -96,8 +101,8 @@ export default function WorkflowManagement() {
           agents={selectedTeam.agents}
           existingConfig={config}
           onSaved={() => fetchWorkflow(editing.teamId).then(setConfig)}
-          onDeleted={() => { dirtyRef.current = false; setEditing(null); }}
-          onDirtyChange={(dirty) => { dirtyRef.current = dirty; }}
+          onDeleted={() => { dirtyRef.current = false; setDirty(false); setEditing(null); }}
+          onDirtyChange={(dirty) => { dirtyRef.current = dirty; setDirty(dirty); }}
         />
       )}
       {!selectedTeam && (

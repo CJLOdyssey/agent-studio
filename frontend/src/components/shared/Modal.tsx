@@ -13,9 +13,14 @@ interface Props {
   bodyClassName?: string;
   ariaLabel?: string;
   width?: number;
+  /**
+   * 点击遮罩是否关闭。默认 false —— 表单类弹窗误点一次遮罩就丢掉整屏输入，
+   * 是治理后台最典型的数据丢失场景；需要「点外面即关」的轻量弹窗显式传 true。
+   */
+  closeOnBackdrop?: boolean;
 }
 
-export default function Modal({ title, onClose, children, footer, className = '', hideHeaderBorder, hideFooterBorder, bodyClassName, ariaLabel, width }: Props) {
+export default function Modal({ title, onClose, children, footer, className = '', hideHeaderBorder, hideFooterBorder, bodyClassName, ariaLabel, width, closeOnBackdrop = false }: Props) {
   const contentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -57,7 +62,11 @@ export default function Modal({ title, onClose, children, footer, className = ''
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 bg-[var(--color-overlay)] flex items-center justify-center z-[var(--z-modal-backdrop)] backdrop-blur-[4px]" onClick={onClose}>
+    <div
+      className="fixed inset-0 bg-[var(--color-overlay)] flex items-center justify-center z-[var(--z-modal-backdrop)] backdrop-blur-[4px]"
+      onClick={closeOnBackdrop ? onClose : undefined}
+      data-testid="modal-backdrop"
+    >
       <div
         className={`bg-[var(--color-surface-raised)] rounded-xl w-[90%] max-h-[85vh] flex flex-col [box-shadow:var(--shadow-lg)] z-[var(--z-modal)] ${className}`}
         style={width ? { maxWidth: width } : undefined}

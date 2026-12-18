@@ -6,7 +6,6 @@ import { useChatStore } from '../../stores/chatStore';
 import HomeScreen from './HomeScreen';
 import MessagesPanel from './MessagesPanel';
 import Modals from './Modals';
-import WorkstationPage from './WorkstationPage';
 import { useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useWorkstationState } from './useWorkstationState';
@@ -34,7 +33,6 @@ export default function AgentStudioWorkstation() {
           isUserMenuOpen={s.isUserMenuOpen}
           setIsUserMenuOpen={s.setIsUserMenuOpen}
           setIsSettingsOpen={s.setIsSettingsOpen}
-          setIsApiOpen={s.setIsApiOpen}
           setSelectedAgentId={s.setSelectedAgentId}
           setInputValue={() => {}}
           onDeleteConversation={(convId) => {
@@ -73,7 +71,11 @@ export default function AgentStudioWorkstation() {
           }}
           isSidebarOpen={s.isSidebarOpen}
           onToggleSidebar={() => s.setIsSidebarOpen(false)}
-          onOpenWorkstation={() => { s.setIsWorkstationOpen(true); }}
+          onOpenPage={(area) => {
+            if (area === 'workstation') navigate('/workstation/agents');
+            else if (area === 'api') navigate('/settings/api');
+            else navigate('/admin/models');
+          }}
           setActiveConvId={(id) => {
             // 在 store 被新选中的会话替换之前，先把当前 run 的消息
             // 同步回它所属的会话。
@@ -151,7 +153,7 @@ if (currentTheme === 'system') {
                     commands={s.allCommands}
                     onSend={s.handleHomeSend}
                     onExecuteCommand={s.handleExecuteCommand}
-                    onConfigureModels={() => s.setIsApiOpen(true)}
+                    onConfigureModels={() => navigate('/settings/api')}
                     inputToolbarRef={inputToolbarRef}
                     isRunning={s.apiStatus === 'loading' || s.apiStatus === 'running'}
                     onStop={s.cancelRun}
@@ -169,7 +171,7 @@ if (currentTheme === 'system') {
                   placeholder={s.t('home.placeholder')}
                   commands={s.allCommands}
                   onExecuteCommand={s.handleExecuteCommand}
-                  onConfigureModels={() => s.setIsApiOpen(true)}
+                  onConfigureModels={() => navigate('/settings/api')}
                   isRunning={s.apiStatus === 'loading' || s.apiStatus === 'running'}
                   onStop={s.cancelRun}
                 />
@@ -194,20 +196,14 @@ if (currentTheme === 'system') {
       <Modals
         configuringAgent={s.configuringAgent}
         isSettingsOpen={s.isSettingsOpen}
-        isApiOpen={s.isApiOpen}
         confirmDialog={s.confirmDialog}
         isNewProjectOpen={s.isNewProjectOpen}
         onCloseAgentConfig={s.handleCloseAgentConfig}
         onSaveAgent={s.handleSaveAgent}
         onCloseSettings={s.handleCloseSettings}
-        onCloseApi={s.handleCloseApi}
         onCloseConfirm={s.handleCloseConfirm}
         onCloseNewProject={s.handleCloseNewProject}
       />
-
-      {s.isWorkstationOpen && (
-        <WorkstationPage onClose={() => s.setIsWorkstationOpen(false)} />
-      )}
     </>
   );
 }

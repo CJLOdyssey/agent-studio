@@ -17,7 +17,6 @@ interface AgentStudioSidebarProps {
   isUserMenuOpen: boolean;
   setIsUserMenuOpen: (open: boolean) => void;
   setIsSettingsOpen: (open: boolean) => void;
-  setIsApiOpen: (open: boolean) => void;
   setSelectedAgentId: (id: string | null) => void;
   setActiveConvId: (id: string | null) => void;
   setInputValue: (value: string) => void;
@@ -38,7 +37,8 @@ interface AgentStudioSidebarProps {
   onTeamChat?: (teamId: string) => void;
   isSidebarOpen: boolean;
   onToggleSidebar: () => void;
-  onOpenWorkstation: () => void;
+  /** 打开独立功能页：工作台 / 个人 API 管理 / 系统管理 */
+  onOpenPage: (area: 'workstation' | 'api' | 'admin') => void;
 }
 
 const AgentStudioSidebar = memo(function AgentStudioSidebar({
@@ -49,7 +49,6 @@ const AgentStudioSidebar = memo(function AgentStudioSidebar({
   isUserMenuOpen,
   setIsUserMenuOpen,
   setIsSettingsOpen,
-  setIsApiOpen,
   setSelectedAgentId,
   setActiveConvId,
   setInputValue,
@@ -70,7 +69,7 @@ const AgentStudioSidebar = memo(function AgentStudioSidebar({
   onTeamChat,
   isSidebarOpen,
   onToggleSidebar,
-  onOpenWorkstation,
+  onOpenPage,
 }: AgentStudioSidebarProps) {
   const { t } = useTranslation();
   const { isAuthenticated, openLoginModal } = useAuth();
@@ -163,8 +162,7 @@ const AgentStudioSidebar = memo(function AgentStudioSidebar({
         isUserMenuOpen={isUserMenuOpen}
         setIsUserMenuOpen={setIsUserMenuOpen}
         setIsSettingsOpen={setIsSettingsOpen}
-        setIsApiOpen={setIsApiOpen}
-        onOpenWorkstation={onOpenWorkstation}
+        onOpenPage={onOpenPage}
       />
     </aside>
   );

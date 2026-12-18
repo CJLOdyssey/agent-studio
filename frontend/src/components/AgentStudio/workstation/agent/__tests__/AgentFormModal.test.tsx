@@ -254,12 +254,12 @@ describe('AgentFormModal', { tags: ['unit'] }, () => {
     expect(onSave).toHaveBeenCalledTimes(1);
   });
 
-  it('calls onClose when clicking overlay', () => {
+  it('does not call onClose when clicking the backdrop', () => {
     const onClose = vi.fn();
     render(<AgentFormModal {...baseProps} onClose={onClose} />, { wrapper: Wrapper });
     const overlay = document.querySelector('.fixed.inset-0') as HTMLElement;
     fireEvent.click(overlay!);
-    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('does not call onClose when clicking modal content', () => {

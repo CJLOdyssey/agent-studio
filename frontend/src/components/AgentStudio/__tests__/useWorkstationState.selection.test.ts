@@ -409,13 +409,6 @@ describe('useWorkstationState', { tags: ['unit'] }, () => {
       expect(result.current.isSettingsOpen).toBe(false);
     });
 
-    it('handleCloseApi sets false', () => {
-      const { result } = renderHook(() => useWorkstationState(createRef(), createRef(), createRef()), { wrapper });
-      act(() => { result.current.setIsApiOpen(true); });
-      act(() => { result.current.handleCloseApi(); });
-      expect(result.current.isApiOpen).toBe(false);
-    });
-
     it('handleCloseConfirm sets null', () => {
       const { result } = renderHook(() => useWorkstationState(createRef(), createRef(), createRef()), { wrapper });
       act(() => { result.current.handleCloseConfirm(); });

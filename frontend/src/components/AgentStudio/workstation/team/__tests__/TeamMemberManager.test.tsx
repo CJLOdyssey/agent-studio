@@ -110,13 +110,13 @@ describe('TeamMemberManager', { tags: ['unit'] }, () => {
     });
   });
 
-  it('calls onClose when clicking overlay', () => {
+  it('does not call onClose when clicking the backdrop', () => {
     listAgentsMock.mockResolvedValue([]);
     const onClose = vi.fn();
     render(<TeamMemberManager team={makeTeam()} onClose={onClose} />);
     const overlay = document.querySelector('.fixed.inset-0') as HTMLElement;
     fireEvent.click(overlay!);
-    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('calls onClose when clicking X button', () => {

@@ -51,10 +51,10 @@ describe('PromptFormModal', { tags: ['unit'] }, () => {
     expect(props.onClose).toHaveBeenCalledOnce();
   });
 
-  it('calls onClose when overlay clicked', () => {
+  it('does not call onClose when overlay clicked', () => {
     const { props } = renderModal();
     fireEvent.click(screen.getByRole('dialog').parentElement!);
-    expect(props.onClose).toHaveBeenCalledOnce();
+    expect(props.onClose).not.toHaveBeenCalled();
   });
 
   it('calls setFormData when name input changes', async () => {
