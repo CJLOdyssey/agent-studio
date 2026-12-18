@@ -44,6 +44,8 @@ jobs:
           enable-cache: true
           cache-dependency-glob: uv.lock
       - run: uv sync --frozen --all-extras --quiet
+      - name: Expose uv venv on PATH
+        run: echo "$PWD/.venv/bin" >> $GITHUB_PATH
       - run: npm ci --prefer-offline --no-audit
         working-directory: frontend
       - run: npx playwright install chromium --with-deps
