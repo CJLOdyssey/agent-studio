@@ -80,7 +80,6 @@ interface SidebarTestProps {
   isUserMenuOpen: boolean;
   setIsUserMenuOpen: (open: boolean) => void;
   setIsSettingsOpen: (open: boolean) => void;
-  setIsApiOpen: (open: boolean) => void;
   setSelectedAgentId: (id: string | null) => void;
   setActiveConvId: (id: string | null) => void;
   setInputValue: (value: string) => void;
@@ -96,7 +95,7 @@ interface SidebarTestProps {
   handleTogglePinTeam: (teamId: string) => void;
   handleAgentClick: (agent: Agent) => void;
   isSidebarOpen: boolean;
-  onOpenWorkstation: () => void;
+  onOpenPage: (area: 'workstation' | 'api' | 'admin') => void;
   onDeleteConversation: (convId: string) => void;
   onRenameConversation: (convId: string, title: string) => void;
   onPinConversation: (convId: string) => void;
@@ -111,7 +110,6 @@ function properBaseProps(): SidebarTestProps {
     isUserMenuOpen: false,
     setIsUserMenuOpen: vi.fn(),
     setIsSettingsOpen: vi.fn(),
-    setIsApiOpen: vi.fn(),
     setSelectedAgentId: vi.fn(),
     setActiveConvId: vi.fn(),
     setInputValue: vi.fn(),
@@ -127,7 +125,7 @@ function properBaseProps(): SidebarTestProps {
     handleTogglePinTeam: vi.fn(),
     handleAgentClick: vi.fn(),
     isSidebarOpen: true,
-    onOpenWorkstation: vi.fn(),
+    onOpenPage: vi.fn(),
     onDeleteConversation: vi.fn(),
     onRenameConversation: vi.fn(),
     onPinConversation: vi.fn(),
@@ -190,7 +188,7 @@ describe('AgentStudioSidebar — correct props', { tags: ['integration'] }, () =
     expect(screen.getByText('sidebar.recentConversations')).toBeInTheDocument();
   });
 
-  it('calls onOpenWorkstation from UserMenu', () => {
+  it('renders sidebar header with UserMenu entry point', () => {
     const props = properBaseProps();
     render(<TestProviders><AgentStudioSidebar {...props} /></TestProviders>);
     // UserMenu is mocked, but we can verify the component renders

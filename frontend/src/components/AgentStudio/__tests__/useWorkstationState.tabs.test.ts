@@ -194,11 +194,6 @@ describe('useWorkstationState', { tags: ['unit'] }, () => {
       expect(result.current.isWorkspaceOpen).toBe(false);
     });
 
-    it('isWorkstationOpen defaults to false', () => {
-      const { result } = renderHook(() => useWorkstationState(createRef(), createRef(), createRef()), { wrapper });
-      expect(result.current.isWorkstationOpen).toBe(false);
-    });
-
     it('selectedAgentId defaults to null', () => {
       const { result } = renderHook(() => useWorkstationState(createRef(), createRef(), createRef()), { wrapper });
       expect(result.current.selectedAgentId).toBeNull();
@@ -217,11 +212,6 @@ describe('useWorkstationState', { tags: ['unit'] }, () => {
     it('isSettingsOpen defaults to false', () => {
       const { result } = renderHook(() => useWorkstationState(createRef(), createRef(), createRef()), { wrapper });
       expect(result.current.isSettingsOpen).toBe(false);
-    });
-
-    it('isApiOpen defaults to false', () => {
-      const { result } = renderHook(() => useWorkstationState(createRef(), createRef(), createRef()), { wrapper });
-      expect(result.current.isApiOpen).toBe(false);
     });
 
     it('conversationKey defaults to 0', () => {
@@ -259,12 +249,6 @@ describe('useWorkstationState', { tags: ['unit'] }, () => {
       expect(result.current.isWorkspaceOpen).toBe(true);
     });
 
-    it('setIsWorkstationOpen toggles', () => {
-      const { result } = renderHook(() => useWorkstationState(createRef(), createRef(), createRef()), { wrapper });
-      act(() => { result.current.setIsWorkstationOpen(true); });
-      expect(result.current.isWorkstationOpen).toBe(true);
-    });
-
     it('setActiveWorkspaceTab changes tab', () => {
       const { result } = renderHook(() => useWorkstationState(createRef(), createRef(), createRef()), { wrapper });
       act(() => { result.current.setActiveWorkspaceTab('test'); });
@@ -281,12 +265,6 @@ describe('useWorkstationState', { tags: ['unit'] }, () => {
       const { result } = renderHook(() => useWorkstationState(createRef(), createRef(), createRef()), { wrapper });
       act(() => { result.current.setIsSettingsOpen(true); });
       expect(result.current.isSettingsOpen).toBe(true);
-    });
-
-    it('setIsApiOpen opens', () => {
-      const { result } = renderHook(() => useWorkstationState(createRef(), createRef(), createRef()), { wrapper });
-      act(() => { result.current.setIsApiOpen(true); });
-      expect(result.current.isApiOpen).toBe(true);
     });
 
     it('setIsNewProjectOpen toggles', () => {

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, type ReactNode } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
-import ApiManagementModal from '../ApiManagementModal';
+import ApiManagementPanel from '../ApiManagementPanel';
 import type { KeyItem } from '../../../../api/client';
 
 type KeyCreateConfig = {
@@ -60,7 +60,7 @@ function KeysProbe() {
   return <span data-testid="probe-count">{count}</span>;
 }
 
-describe('ApiManagementModal invalidation', { tags: ['integration'] }, () => {
+describe('ApiManagementPanel invalidation', { tags: ['integration'] }, () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -74,7 +74,7 @@ describe('ApiManagementModal invalidation', { tags: ['integration'] }, () => {
     render(<KeysProbe />, { wrapper });
     await waitFor(() => expect(screen.getByTestId('probe-count')).toHaveTextContent('0'));
 
-    render(<ApiManagementModal onClose={vi.fn()} />, { wrapper });
+    render(<ApiManagementPanel />, { wrapper });
 
     await waitFor(() => expect(screen.getByText('添加 Key')).toBeInTheDocument());
     fireEvent.click(screen.getByText('添加 Key'));

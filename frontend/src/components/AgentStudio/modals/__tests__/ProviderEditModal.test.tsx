@@ -172,13 +172,13 @@ describe('ProviderEditModal', { tags: ['integration'] }, () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it('calls onClose when overlay is clicked', async () => {
+  it('does not close when the backdrop is clicked (avoid losing form input)', async () => {
     const onClose = vi.fn();
     renderModal({ onClose });
     const dialog = screen.getByRole('dialog');
     const overlay = dialog.parentElement!;
     fireEvent.click(overlay);
-    expect(onClose).toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('save button is disabled when only name is filled but apiKey is empty', async () => {

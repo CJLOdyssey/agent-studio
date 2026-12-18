@@ -141,12 +141,12 @@ describe('ToolFormModal', { tags: ['unit'] }, () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
-  it('calls onClose when overlay clicked', () => {
+  it('does not call onClose when overlay clicked', () => {
     const onClose = vi.fn();
     render(<ToolFormModal {...baseProps} onClose={onClose} />);
     const overlay = document.querySelector('.fixed.inset-0') as HTMLElement;
     fireEvent.click(overlay);
-    expect(onClose).toHaveBeenCalledOnce();
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('does not call onClose when modal content clicked', () => {

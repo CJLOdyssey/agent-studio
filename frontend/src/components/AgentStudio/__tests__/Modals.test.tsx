@@ -13,9 +13,6 @@ vi.mock('../modals/AgentConfigModal', () => ({
 vi.mock('../modals/SettingsModal', () => ({
   default: ({ onClose: _onClose }: { onClose: () => void }) => <div data-testid="settings-modal">SettingsModal</div>,
 }));
-vi.mock('../modals/ApiManagementModal', () => ({
-  default: ({ onClose: _onClose }: { onClose: () => void }) => <div data-testid="api-management-modal">ApiManagementModal</div>,
-}));
 vi.mock('../modals/ConfirmModal', () => ({
   default: ({ title, message, onConfirm: _onConfirm, onCancel: _onCancel, danger: _danger }: { title: string; message: string; onConfirm: () => void; onCancel: () => void; danger?: boolean }) =>
     <div data-testid="confirm-modal">{title} - {message}</div>,
@@ -43,13 +40,11 @@ describe('Modals', { tags: ['integration'] }, () => {
   const baseProps = {
     configuringAgent: null,
     isSettingsOpen: false,
-    isApiOpen: false,
     confirmDialog: null,
     isNewProjectOpen: false,
     onCloseAgentConfig: vi.fn(),
     onSaveAgent: vi.fn(),
     onCloseSettings: vi.fn(),
-    onCloseApi: vi.fn(),
     onCloseConfirm: vi.fn(),
     onCloseNewProject: vi.fn(),
   };
@@ -59,7 +54,6 @@ describe('Modals', { tags: ['integration'] }, () => {
     // Wrapped in Suspense fallback=null — nothing visible
     await expect(screen.queryByTestId('agent-config-modal')).not.toBeInTheDocument();
     expect(screen.queryByTestId('settings-modal')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('api-management-modal')).not.toBeInTheDocument();
     expect(screen.queryByTestId('confirm-modal')).not.toBeInTheDocument();
     expect(screen.queryByTestId('new-project-modal')).not.toBeInTheDocument();
   });
@@ -80,13 +74,6 @@ describe('Modals', { tags: ['integration'] }, () => {
     render(<Modals {...baseProps} isSettingsOpen />);
     await waitFor(() => {
       expect(screen.getByTestId('settings-modal')).toBeInTheDocument();
-    });
-  });
-
-  it('renders ApiManagementModal when isApiOpen is true', async () => {
-    render(<Modals {...baseProps} isApiOpen />);
-    await waitFor(() => {
-      expect(screen.getByTestId('api-management-modal')).toBeInTheDocument();
     });
   });
 
@@ -116,7 +103,6 @@ describe('Modals', { tags: ['integration'] }, () => {
         {...baseProps}
         configuringAgent={makeAgent({ name: 'Test', role: 'Assistant' })}
         isSettingsOpen
-        isApiOpen
         confirmDialog={{ title: '确认', message: '确定？', onConfirm: vi.fn() }}
         isNewProjectOpen
       />,
@@ -124,7 +110,6 @@ describe('Modals', { tags: ['integration'] }, () => {
     await waitFor(() => {
       expect(screen.getByTestId('agent-config-modal')).toBeInTheDocument();
       expect(screen.getByTestId('settings-modal')).toBeInTheDocument();
-      expect(screen.getByTestId('api-management-modal')).toBeInTheDocument();
       expect(screen.getByTestId('confirm-modal')).toBeInTheDocument();
       expect(screen.getByTestId('new-project-modal')).toBeInTheDocument();
     });

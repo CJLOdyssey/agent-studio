@@ -138,14 +138,14 @@ describe('TeamFormModal', { tags: ['unit'] }, () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it('calls onClose when clicking overlay', () => {
+  it('does not call onClose when clicking the backdrop', () => {
     const onClose = vi.fn();
     render(
       <TeamFormModal editingItem={null} formData={EMPTY_FORM} setFormData={vi.fn()} errors={[]} onSave={vi.fn()} onClose={onClose} />
     );
     const overlay = document.querySelector('.fixed.inset-0') as HTMLElement;
     fireEvent.click(overlay!);
-    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('does not call onClose when clicking modal content', () => {

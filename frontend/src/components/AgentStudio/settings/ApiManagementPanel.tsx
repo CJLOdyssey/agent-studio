@@ -2,12 +2,11 @@ import { useState, useEffect } from 'react';
 import { Key, Server, Globe } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
-import Modal from '../../shared/Modal';
-import ProviderEditModal from './ProviderEditModal';
-import ApiProviderTab from './ApiProviderTab';
-import ApiUsageTab from './ApiUsageTab';
-import ModelSelector from './ModelSelector';
-import ConfirmModal from './ConfirmModal';
+import ProviderEditModal from '../modals/ProviderEditModal';
+import ApiProviderTab from '../modals/ApiProviderTab';
+import ApiUsageTab from '../modals/ApiUsageTab';
+import ModelSelector from '../modals/ModelSelector';
+import ConfirmModal from '../modals/ConfirmModal';
 import * as api from '../../../api/client';
 import type { KeyItem } from '../../../api/client';
 import Logger from '../../../utils/logger';
@@ -17,16 +16,23 @@ function maskKey(raw: string): string {
   return raw.slice(0, 3) + '...' + raw.slice(-4);
 }
 
+export type ApiTab = 'keys' | 'models' | 'usage';
+
 interface Props {
-  onClose: () => void;
+  /** 初始子页签，默认「密钥」 */
+  initialTab?: ApiTab;
 }
 
-type ApiTab = 'keys' | 'models' | 'usage';
-
-export default function ApiManagementModal({ onClose }: Props) {
+/**
+ * API 管理主体面板——从 `ApiManagementModal` 平移而来，去掉 Modal 外壳。
+ *
+ * 权限边界：这里的密钥是「当前用户自己的」BYOK 凭据（`/api/keys`），
+ * 因此落在个人设置；组织级的模型与配额策略在 `/admin/models`。
+ */
+export default function ApiManagementPanel({ initialTab = 'keys' }: Props) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const [activeTab, setActiveTab] = useState<ApiTab>('keys');
+  const [activeTab, setActiveTab] = useState<ApiTab>(initialTab);
   const [keys, setKeys] = useState<KeyItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [editingKey, setEditingKey] = useState<KeyItem | null>(null);
@@ -89,7 +95,7 @@ export default function ApiManagementModal({ onClose }: Props) {
   }, [keys]);
 
   // 模型类型映射来自 /api/models——用于模型页分组。失败时回退到
-  // ModelSelector 自带的 'llm' 默认值；绝不会导致弹窗崩溃。
+  // ModelSelector 自带的 'llm' 默认值；绝不会导致页面崩溃。
   useEffect(() => {
     let cancelled = false;
     api
@@ -249,55 +255,58 @@ export default function ApiManagementModal({ onClose }: Props) {
     window.dispatchEvent(new Event('agentstudio-model-changed'));
   };
 
-const TABS = ['keys', 'models', 'usage'] as const;
-const TAB_ICONS: Record<ApiTab, typeof Server> = { keys: Server, models: Globe, usage: Key };
+  const TABS = ['keys', 'models', 'usage'] as const;
+  const TAB_ICONS: Record<ApiTab, typeof Server> = { keys: Server, models: Globe, usage: Key };
 
   return (
-    <Modal title="API 管理" onClose={onClose} className="api-modal" hideHeaderBorder bodyClassName="p-3">
-      <div className="flex h-full min-h-0 overflow-hidden">
-        <div className="w-[160px] px-4 py-5 flex flex-col gap-1 overflow-hidden min-h-0">
-          {TABS.map((tab) => {
-            const Icon = TAB_ICONS[tab];
-            const label = tab === 'keys' ? t('api.tab_api') : tab === 'models' ? t('api.tab_model') : t('api.tab_usage');
-            return (
-              <button
-                key={tab}
-                className={`flex items-center gap-3 p-2 px-3 bg-transparent border-none rounded-md text-[var(--color-text-secondary)] text-sm cursor-pointer transition-[background,color] duration-150 text-left hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-text-primary)] ${activeTab === tab ? 'bg-[var(--color-surface-hover)] text-[var(--color-text-primary)]' : ''}`}
-                onClick={() => setActiveTab(tab)}
-              >
-                <Icon size={16} />
-                <span>{label}</span>
-              </button>
-            );
-          })}
-        </div>
-            <div className="flex-1 px-6 overflow-hidden min-h-0">
-          {activeTab === 'keys' && (
-            <ApiProviderTab
-              keys={keys}
-              loading={loading}
-              error={error}
-              testingId={testingId}
-              onAdd={showAddForm}
-              onEdit={setEditingKey}
-              onToggleActive={(id, active) => handleUpdateKey(id, { isActive: active })}
-              onTest={handleTestConnection}
-              onDelete={handleDeleteKey}
-              onBatchDelete={handleBatchDelete}
-              onDismissError={() => setError(null)}
-            />
-          )}
-          {activeTab === 'models' && (
-            <ModelSelector
-              models={allModels}
-              selectedModel={selectedModel}
-              onSelect={handleModelSelect}
-            />
-          )}
-          {activeTab === 'usage' && (
-            <ApiUsageTab usage={usage} />
-          )}
-        </div>
+    <div className="flex h-full min-h-0 overflow-hidden">
+      <nav
+        aria-label="API 管理子页"
+        className="flex w-[160px] shrink-0 flex-col gap-1 overflow-hidden px-4 py-5"
+      >
+        {TABS.map((tab) => {
+          const Icon = TAB_ICONS[tab];
+          const label = tab === 'keys' ? t('api.tab_api') : tab === 'models' ? t('api.tab_model') : t('api.tab_usage');
+          return (
+            <button
+              key={tab}
+              type="button"
+              aria-current={activeTab === tab ? 'page' : undefined}
+              className={`flex items-center gap-3 rounded-md border-none bg-transparent p-2 px-3 text-left text-sm text-[var(--color-text-secondary)] transition-[background,color] duration-150 hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-text-primary)] ${activeTab === tab ? 'bg-[var(--color-surface-hover)] text-[var(--color-text-primary)]' : ''}`}
+              onClick={() => setActiveTab(tab)}
+            >
+              <Icon size={16} />
+              <span>{label}</span>
+            </button>
+          );
+        })}
+      </nav>
+      <div className="min-h-0 flex-1 overflow-hidden px-6">
+        {activeTab === 'keys' && (
+          <ApiProviderTab
+            keys={keys}
+            loading={loading}
+            error={error}
+            testingId={testingId}
+            onAdd={showAddForm}
+            onEdit={setEditingKey}
+            onToggleActive={(id, active) => handleUpdateKey(id, { isActive: active })}
+            onTest={handleTestConnection}
+            onDelete={handleDeleteKey}
+            onBatchDelete={handleBatchDelete}
+            onDismissError={() => setError(null)}
+          />
+        )}
+        {activeTab === 'models' && (
+          <ModelSelector
+            models={allModels}
+            selectedModel={selectedModel}
+            onSelect={handleModelSelect}
+          />
+        )}
+        {activeTab === 'usage' && (
+          <ApiUsageTab usage={usage} />
+        )}
       </div>
       {editingKey && (
         <ProviderEditModal
@@ -362,6 +371,6 @@ const TAB_ICONS: Record<ApiTab, typeof Server> = { keys: Server, models: Globe, 
           danger
         />
       )}
-    </Modal>
+    </div>
   );
 }

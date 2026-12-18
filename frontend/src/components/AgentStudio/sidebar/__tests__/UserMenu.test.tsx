@@ -19,8 +19,7 @@ describe('UserMenu', { tags: ['integration'] }, () => {
   const mockOpenLoginModal = vi.fn();
   const mockSetIsUserMenuOpen = vi.fn();
   const mockSetIsSettingsOpen = vi.fn();
-  const mockSetIsApiOpen = vi.fn();
-  const mockOnOpenWorkstation = vi.fn();
+  const mockOnOpenPage = vi.fn();
 
   const authUnauthenticated = {
     user: null,
@@ -40,8 +39,7 @@ describe('UserMenu', { tags: ['integration'] }, () => {
     isUserMenuOpen: true,
     setIsUserMenuOpen: mockSetIsUserMenuOpen,
     setIsSettingsOpen: mockSetIsSettingsOpen,
-    setIsApiOpen: mockSetIsApiOpen,
-    onOpenWorkstation: mockOnOpenWorkstation,
+    onOpenPage: mockOnOpenPage,
   };
 
   beforeEach(() => {
@@ -112,10 +110,10 @@ describe('UserMenu', { tags: ['integration'] }, () => {
       expect(mockLogout).toHaveBeenCalled();
     });
 
-    it('workstation button calls onOpenWorkstation', () => {
+    it('workstation button navigates to the workstation page', () => {
       render(<UserMenu {...defaultProps} />);
       fireEvent.click(screen.getByText('sidebar.workstation'));
-      expect(mockOnOpenWorkstation).toHaveBeenCalled();
+      expect(mockOnOpenPage).toHaveBeenCalledWith('workstation');
     });
 
     it('shows online status', () => {
@@ -167,10 +165,25 @@ describe('UserMenu', { tags: ['integration'] }, () => {
       expect(mockSetIsUserMenuOpen).toHaveBeenCalledWith(false);
     });
 
-    it('clicking API Key triggers setIsApiOpen', () => {
+    it('clicking API 管理 navigates to the personal API page', () => {
+      mockUseAuth.mockReturnValue(authAuthenticated);
       render(<UserMenu {...defaultProps} />);
       fireEvent.click(screen.getByText('API 管理'));
-      expect(mockSetIsApiOpen).toHaveBeenCalledWith(true);
+      expect(mockOnOpenPage).toHaveBeenCalledWith('api');
+    });
+
+    it('shows 系统管理 only for super admins', () => {
+      mockUseAuth.mockReturnValue({ ...authAuthenticated, user: { ...authAuthenticated.user, roles: ['super_admin'] } });
+      render(<UserMenu {...defaultProps} />);
+      expect(screen.getByText('系统管理')).toBeInTheDocument();
+      fireEvent.click(screen.getByText('系统管理'));
+      expect(mockOnOpenPage).toHaveBeenCalledWith('admin');
+    });
+
+    it('hides 系统管理 for regular members', () => {
+      mockUseAuth.mockReturnValue({ ...authAuthenticated, user: { ...authAuthenticated.user, roles: ['user'] } });
+      render(<UserMenu {...defaultProps} />);
+      expect(screen.queryByText('系统管理')).not.toBeInTheDocument();
     });
 
     it('clicking settings triggers setIsSettingsOpen', () => {
