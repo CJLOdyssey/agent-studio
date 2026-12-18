@@ -14,35 +14,35 @@
    needs custom styling must pass className="workstation-modal" and re-verify
    the baseline. */
 
-:where(.wsta-root, .workstation-modal.ant-modal) .ant-btn-default {
+:where(.wsta-root, .app-shell-page, .workstation-modal.ant-modal) .ant-btn-default {
   background: var(--color-surface-raised);
   color: var(--color-text-primary);
   border-color: var(--color-border);
 }
 
-:where(.wsta-root, .workstation-modal.ant-modal) .ant-btn-default:hover {
+:where(.wsta-root, .app-shell-page, .workstation-modal.ant-modal) .ant-btn-default:hover {
   background: var(--color-surface-hover);
   border-color: var(--color-accent);
   color: var(--color-text-primary);
 }
 
-:where(.wsta-root, .workstation-modal.ant-modal) .ant-btn-primary {
+:where(.wsta-root, .app-shell-page, .workstation-modal.ant-modal) .ant-btn-primary {
   background: var(--color-accent);
   color: var(--color-text-on-accent);
   border-color: var(--color-accent);
 }
 
-:where(.wsta-root, .workstation-modal.ant-modal) .ant-btn-primary:hover {
+:where(.wsta-root, .app-shell-page, .workstation-modal.ant-modal) .ant-btn-primary:hover {
   /* !important was dropped (v6): antd hover text comes from a CSS var inside
      @layer antd; this unlayered rule wins at normal priority. */
   color: var(--color-text-on-accent);
 }
 
-:where(.wsta-root, .workstation-modal.ant-modal) .ant-btn-text {
+:where(.wsta-root, .app-shell-page, .workstation-modal.ant-modal) .ant-btn-text {
   color: var(--color-text-secondary);
 }
 
-:where(.wsta-root, .workstation-modal.ant-modal) .ant-btn-text:hover {
+:where(.wsta-root, .app-shell-page, .workstation-modal.ant-modal) .ant-btn-text:hover {
   background: var(--color-surface-hover);
   color: var(--color-text-primary);
 }
@@ -176,24 +176,24 @@
   line-height: 32px;
 }
 
-:where(.wsta-root, .workstation-modal, .api-modal) .ant-pagination-total-text::after {
+:where(.wsta-root, .app-shell-page, .workstation-modal, .api-modal) .ant-pagination-total-text::after {
   content: none;
 }
 
-:where(.wsta-root, .workstation-modal.ant-modal) .ant-input,
-:where(.wsta-root, .workstation-modal.ant-modal) .ant-input-affix-wrapper {
+:where(.wsta-root, .app-shell-page, .workstation-modal.ant-modal) .ant-input,
+:where(.wsta-root, .app-shell-page, .workstation-modal.ant-modal) .ant-input-affix-wrapper {
   background: var(--color-surface-raised);
   border-color: var(--color-border);
   color: var(--color-text-primary);
 }
 
-:where(.wsta-root, .workstation-modal.ant-modal) .ant-input::placeholder,
-:where(.wsta-root, .workstation-modal.ant-modal) .ant-input-affix-wrapper input::placeholder {
+:where(.wsta-root, .app-shell-page, .workstation-modal.ant-modal) .ant-input::placeholder,
+:where(.wsta-root, .app-shell-page, .workstation-modal.ant-modal) .ant-input-affix-wrapper input::placeholder {
   color: var(--color-text-muted);
 }
 
-:where(.wsta-root, .workstation-modal.ant-modal) .ant-input-affix-wrapper:focus,
-:where(.wsta-root, .workstation-modal.ant-modal) .ant-input-affix-wrapper-focused {
+:where(.wsta-root, .app-shell-page, .workstation-modal.ant-modal) .ant-input-affix-wrapper:focus,
+:where(.wsta-root, .app-shell-page, .workstation-modal.ant-modal) .ant-input-affix-wrapper-focused {
   border-color: var(--color-accent);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 15%, transparent);
 }
@@ -226,9 +226,9 @@
 }
 
 /* ── Native element focus effects (used by tab components) ── */
-:where(.wsta-root, .workstation-modal.ant-modal) input[type="text"]:focus,
-:where(.wsta-root, .workstation-modal.ant-modal) input[type="search"]:focus,
-:where(.wsta-root, .workstation-modal.ant-modal) select:focus {
+:where(.wsta-root, .app-shell-page, .workstation-modal.ant-modal) input[type="text"]:focus,
+:where(.wsta-root, .app-shell-page, .workstation-modal.ant-modal) input[type="search"]:focus,
+:where(.wsta-root, .app-shell-page, .workstation-modal.ant-modal) select:focus {
   outline: none;
   border-color: var(--color-accent);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 12%, transparent);

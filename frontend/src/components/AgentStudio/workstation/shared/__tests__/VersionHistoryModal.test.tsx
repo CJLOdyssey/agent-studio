@@ -104,7 +104,7 @@ describe('VersionHistoryModal', { tags: ['unit'] }, () => {
     expect(screen.getByText('退出对比')).toBeInTheDocument();
   });
 
-  it('closes on overlay click', async () => {
+  it('does not close on overlay click', async () => {
     const onClose = vi.fn();
     render(
       <VersionHistoryModal title="Test" resourceType="prompt" resourceId="p1" onClose={onClose} />,
@@ -116,7 +116,7 @@ describe('VersionHistoryModal', { tags: ['unit'] }, () => {
 
     const overlay = document.querySelector('.fixed.inset-0') as HTMLElement;
     fireEvent.click(overlay);
-    expect(onClose).toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('calls listVersions on mount with correct params', async () => {

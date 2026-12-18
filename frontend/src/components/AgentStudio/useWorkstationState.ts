@@ -56,7 +56,6 @@ export function useWorkstationState(
   const [configuringAgent, setConfiguringAgent] = useState<Agent | null>(null);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [isApiOpen, setIsApiOpen] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [welcomeDismissed, setWelcomeDismissed] = useState(false);
   const [isNewProjectOpen, setIsNewProjectOpen] = useState(false);
@@ -69,7 +68,6 @@ export function useWorkstationState(
   const [conversationKey, setConversationKey] = useState(0);
   const [isWorkspaceOpen, setIsWorkspaceOpen] = useState(false);
   const [activeWorkspaceTab, setActiveWorkspaceTab] = useState<WorkspaceTab>('code');
-  const [isWorkstationOpen, setIsWorkstationOpen] = useState(false);
   const { settings, updateSettings } = useSettings();
   const isDarkMode = settings.theme === 'dark';
   const activeTeamId = useChatStore((s) => s.activeTeamId);
@@ -333,7 +331,6 @@ export function useWorkstationState(
 
   const handleCloseAgentConfig = useCallback(() => setConfiguringAgent(null), []);
   const handleCloseSettings = useCallback(() => setIsSettingsOpen(false), []);
-  const handleCloseApi = useCallback(() => setIsApiOpen(false), []);
   const handleCloseConfirm = useCallback(() => setConfirmDialog(null), []);
   const handleCloseNewProject = useCallback(() => setIsNewProjectOpen(false), []);
 
@@ -350,11 +347,11 @@ export function useWorkstationState(
     cancelRun, retryApi, loadConversation, abandonedRunId, selectedAgentId,
     setSelectedAgentId, configuringAgent, setConfiguringAgent,
     isUserMenuOpen, setIsUserMenuOpen, isSettingsOpen, setIsSettingsOpen,
-    isApiOpen, setIsApiOpen, isSidebarOpen, setIsSidebarOpen,
+    isSidebarOpen, setIsSidebarOpen,
     welcomeDismissed, setWelcomeDismissed, isNewProjectOpen, setIsNewProjectOpen,
     confirmDialog, setConfirmDialog, conversationKey, setConversationKey,
     isWorkspaceOpen, setIsWorkspaceOpen, activeWorkspaceTab, setActiveWorkspaceTab,
-    selectedModel, setSelectedModel, isWorkstationOpen, setIsWorkstationOpen,
+    selectedModel, setSelectedModel,
     settings, updateSettings, isDarkMode, activeTeamId, activeTeamName,
     showAgentChat, activeConvId, navigateToConversation, filteredConversations,
     effectiveSelectedModel,
@@ -363,7 +360,7 @@ export function useWorkstationState(
     toggleWorkspaceFullscreen, handleNewChat, handleSwitchBranch,
     syncActiveConversation, handleSendMessage, handleHomeSend,
     handleSaveAgent, handleExecuteCommand, handleCloseAgentConfig,
-    handleCloseSettings, handleCloseApi, handleCloseConfirm, handleCloseNewProject,
+    handleCloseSettings, handleCloseConfirm, handleCloseNewProject,
     displayMessages, allCommands, allAgents,
   };
 }

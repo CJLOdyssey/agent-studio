@@ -1,5 +1,5 @@
 import { useRef, useEffect, useCallback } from 'react';
-import { Settings, Key, HelpCircle, LogOut, User, LayoutDashboard, LogIn, Lock } from 'lucide-react';
+import { Settings, Key, HelpCircle, LogOut, User, LayoutDashboard, LogIn, Lock, ShieldCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth';
 import type * as React from 'react';
@@ -8,8 +8,8 @@ interface Props {
   isUserMenuOpen: boolean;
   setIsUserMenuOpen: (v: boolean) => void;
   setIsSettingsOpen: (v: boolean) => void;
-  setIsApiOpen: (v: boolean) => void;
-  onOpenWorkstation: () => void;
+  /** 打开独立功能页：工作台 / 个人 API 管理 / 系统管理 */
+  onOpenPage: (area: 'workstation' | 'api' | 'admin') => void;
 }
 
 function PopoverItem({
@@ -36,9 +36,10 @@ function PopoverItem({
   );
 }
 
-export default function UserMenu({ isUserMenuOpen, setIsUserMenuOpen, setIsSettingsOpen, setIsApiOpen, onOpenWorkstation }: Props) {
+export default function UserMenu({ isUserMenuOpen, setIsUserMenuOpen, setIsSettingsOpen, onOpenPage }: Props) {
   const { t } = useTranslation();
   const { user, isAuthenticated, loading: authLoading, logout, openLoginModal } = useAuth();
+  const isSuperAdmin = (user?.roles ?? []).includes('super_admin');
   const menuRef = useRef<HTMLDivElement>(null);
 
   const closeMenu = useCallback(() => setIsUserMenuOpen(false), [setIsUserMenuOpen]);
@@ -77,7 +78,8 @@ export default function UserMenu({ isUserMenuOpen, setIsUserMenuOpen, setIsSetti
           <PopoverItem
             icon={<Key size={16} className="w-4 h-4 mr-1" />}
             label="API 管理"
-            onClick={() => handleItemClick(() => setIsApiOpen(true))}
+            disabled={!isAuthenticated}
+            onClick={() => handleItemClick(() => onOpenPage('api'))}
           />
           <PopoverItem
             icon={<Settings size={16} className="w-4 h-4 mr-1" />}
@@ -88,8 +90,15 @@ export default function UserMenu({ isUserMenuOpen, setIsUserMenuOpen, setIsSetti
             icon={isAuthenticated ? <LayoutDashboard size={16} className="w-4 h-4 mr-1" /> : <Lock size={16} className="w-4 h-4 mr-1" />}
             label={t('sidebar.workstation')}
             disabled={!isAuthenticated}
-            onClick={() => handleItemClick(onOpenWorkstation)}
+            onClick={() => handleItemClick(() => onOpenPage('workstation'))}
           />
+          {isSuperAdmin && (
+            <PopoverItem
+              icon={<ShieldCheck size={16} className="w-4 h-4 mr-1" />}
+              label="系统管理"
+              onClick={() => handleItemClick(() => onOpenPage('admin'))}
+            />
+          )}
           <PopoverItem
             icon={<HelpCircle size={16} className="w-4 h-4 mr-1" />}
             label={t('sidebar.help')}

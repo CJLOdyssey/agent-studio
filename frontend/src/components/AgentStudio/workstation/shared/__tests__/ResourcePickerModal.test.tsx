@@ -105,12 +105,12 @@ describe('ResourcePickerModal', { tags: ['unit'] }, () => {
     expect(screen.getByText('Fruit C')).toBeInTheDocument();
   });
 
-  it('closes on overlay click', () => {
+  it('does not close on overlay click', () => {
     const onClose = vi.fn();
     render(<ResourcePickerModal {...defaultProps} onClose={onClose} />);
     const overlay = document.querySelector('.fixed.inset-0') as HTMLElement;
     fireEvent.click(overlay);
-    expect(onClose).toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('closes on X button click', () => {

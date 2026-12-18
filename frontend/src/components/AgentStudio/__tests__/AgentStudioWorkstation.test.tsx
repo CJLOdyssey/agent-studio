@@ -10,12 +10,12 @@ const RouterWrapper = ({ children }: { children: ReactNode }) => (
 
 const { mockSetIsSidebarOpen, mockUpdateSettings,
   mockHandleNewChat, mockResetApi, mockCancelRun, mockRetryApi,
-  mockSetSelectedModel, mockSetWelcomeDismissed, mockSetIsApiOpen,
+  mockSetSelectedModel, mockSetWelcomeDismissed,
   mockHandleSendMessage, mockHandleHomeSend, mockHandleExecuteCommand,
   mockToggleWorkspaceFullscreen, mockSetActiveWorkspaceTab,
   mockHandlePageDragOver, mockHandlePageDragLeave, mockHandlePageDrop,
   mockHandleSaveAgent, mockHandleCloseAgentConfig, mockHandleCloseSettings,
-  mockHandleCloseApi, mockHandleCloseConfirm, mockHandleCloseNewProject,
+  mockHandleCloseConfirm, mockHandleCloseNewProject,
   mockSetSelectedAgentId, mockSetConfiguringAgent, mockSetIsUserMenuOpen,
   mockSetIsSettingsOpen, mockSetActiveConvId, mockSetConversations,
   mockToggleTeam, mockHandleAddTeam, mockHandleAddAgent,
@@ -26,7 +26,6 @@ const { mockSetIsSidebarOpen, mockUpdateSettings,
   const override: Record<string, unknown> = {};
 
   const ws = {
-    WorkstationPage: vi.fn(() => null),
     AgentStudioSidebar: vi.fn(() => null),
     Workspace: vi.fn(() => null),
     Modals: vi.fn(() => null),
@@ -44,7 +43,6 @@ const { mockSetIsSidebarOpen, mockUpdateSettings,
     mockRetryApi: vi.fn(),
     mockSetSelectedModel: vi.fn(),
     mockSetWelcomeDismissed: vi.fn(),
-    mockSetIsApiOpen: vi.fn(),
     mockHandleSendMessage: vi.fn(),
     mockHandleHomeSend: vi.fn(),
     mockHandleExecuteCommand: vi.fn(),
@@ -56,7 +54,6 @@ const { mockSetIsSidebarOpen, mockUpdateSettings,
     mockHandleSaveAgent: vi.fn(),
     mockHandleCloseAgentConfig: vi.fn(),
     mockHandleCloseSettings: vi.fn(),
-    mockHandleCloseApi: vi.fn(),
     mockHandleCloseConfirm: vi.fn(),
     mockHandleCloseNewProject: vi.fn(),
     mockSetSelectedAgentId: vi.fn(),
@@ -81,7 +78,6 @@ const { mockSetIsSidebarOpen, mockUpdateSettings,
 function defaultState() {
   return {
     t: (k: string) => k,
-    isWorkstationOpen: false,
     isSidebarOpen: true,
     setIsSidebarOpen: mockSetIsSidebarOpen,
     isDarkMode: false,
@@ -110,7 +106,6 @@ function defaultState() {
     handleHomeSend: mockHandleHomeSend,
     handleSendMessage: mockHandleSendMessage,
     handleExecuteCommand: mockHandleExecuteCommand,
-    setIsApiOpen: mockSetIsApiOpen,
     isPageDragOver: false,
     handlePageDragOver: mockHandlePageDragOver,
     handlePageDragLeave: mockHandlePageDragLeave,
@@ -122,13 +117,11 @@ function defaultState() {
     setIsWorkspaceOpen: vi.fn(),
     configuringAgent: null,
     isSettingsOpen: false,
-    isApiOpen: false,
     confirmDialog: null,
     isNewProjectOpen: false,
     handleCloseAgentConfig: mockHandleCloseAgentConfig,
     handleSaveAgent: mockHandleSaveAgent,
     handleCloseSettings: mockHandleCloseSettings,
-    handleCloseApi: mockHandleCloseApi,
     handleCloseConfirm: mockHandleCloseConfirm,
     handleCloseNewProject: mockHandleCloseNewProject,
     setSelectedAgentId: mockSetSelectedAgentId,
@@ -179,7 +172,6 @@ vi.mock('../useWorkstationState', () => ({
   },
 }));
 
-vi.mock('../WorkstationPage', () => ({ default: wsMock.WorkstationPage }));
 vi.mock('../AgentStudioSidebar', () => ({ default: wsMock.AgentStudioSidebar }));
 vi.mock('../workspace/Workspace', () => ({ default: wsMock.Workspace }));
 vi.mock('../Modals', () => ({ default: wsMock.Modals }));
@@ -215,17 +207,6 @@ describe('AgentStudioWorkstation', { tags: ['integration'] }, () => {
   it('renders Sidebar component', () => {
     render(<AgentStudioWorkstation />, { wrapper: RouterWrapper });
     expect(wsMock.AgentStudioSidebar).toHaveBeenCalled();
-  });
-
-  it('does not render WorkstationPage when isWorkstationOpen is false', () => {
-    render(<AgentStudioWorkstation />, { wrapper: RouterWrapper });
-    expect(wsMock.WorkstationPage).not.toHaveBeenCalled();
-  });
-
-  it('renders WorkstationPage when isWorkstationOpen is true', () => {
-    storeOverride.isWorkstationOpen = true;
-    render(<AgentStudioWorkstation />, { wrapper: RouterWrapper });
-    expect(wsMock.WorkstationPage).toHaveBeenCalled();
   });
 
   it('renders header with expand sidebar button when sidebar is closed', () => {
@@ -331,7 +312,7 @@ describe('AgentStudioWorkstation', { tags: ['integration'] }, () => {
     expect(call).toHaveProperty('setIsUserMenuOpen');
     expect(call).toHaveProperty('setIsSettingsOpen');
     expect(call).toHaveProperty('onNewChat');
-    expect(call).toHaveProperty('onOpenWorkstation');
+    expect(call).toHaveProperty('onOpenPage');
   });
 
   it('passes configuringAgent and modal open states to Modals', () => {
@@ -339,7 +320,6 @@ describe('AgentStudioWorkstation', { tags: ['integration'] }, () => {
     const call = wsMock.Modals.mock.calls[0][0];
     expect(call).toHaveProperty('configuringAgent');
     expect(call).toHaveProperty('isSettingsOpen');
-    expect(call).toHaveProperty('isApiOpen');
     expect(call).toHaveProperty('confirmDialog');
     expect(call).toHaveProperty('isNewProjectOpen');
   });

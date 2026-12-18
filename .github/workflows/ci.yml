@@ -228,8 +228,34 @@ jobs:
       image: ghcr.io/cjlodyssey/agent-studio/ci-runner:latest
     steps:
       - uses: actions/checkout@v4
-      - run: pip install uv --quiet && uv lock --check
-      - run: pip install uv --quiet && uv export --frozen --no-hashes --format requirements-txt --output-file /tmp/req.txt && pip-audit --strict --progress-spinner=off -r /tmp/req.txt
+      - name: Install uv (容器镜像内未预装)
+        run: python3 -m pip install --quiet --disable-pip-version-check uv
+      - run: uv lock --check
+      # 豁免说明：orjson 3.13.0 是 PyPI 当前最新版，PYSEC-2026-4403/4404/4405/4406 尚无修复版本，
+      # 该包由 langgraph-checkpoint-postgres 间接引入（非直接依赖）。--strict 保留，其余漏洞照常拦截。
+      # 一旦 orjson 升到修复版本，下面的守卫步骤会失败，提示删除这 4 条 --ignore-vuln。
+      - name: Guard orjson audit exemption
+        run: |
+          set -euo pipefail
+          LOCKED_ORJSON=$(python3 - <<'EOF'
+          import tomllib
+          lock = tomllib.load(open("uv.lock", "rb"))
+          print(next(p["version"] for p in lock["package"] if p["name"] == "orjson"))
+          EOF
+          )
+          echo "uv.lock 中的 orjson 版本：$LOCKED_ORJSON"
+          if [ "$LOCKED_ORJSON" != "3.13.0" ]; then
+            echo "::error::orjson 已更新为 $LOCKED_ORJSON，请确认 4 条 PYSEC 是否已被修复版本覆盖，并删除 pip-audit 中对应的 --ignore-vuln"
+            exit 1
+          fi
+      - name: Audit python dependencies
+        run: |
+          uv export --frozen --all-extras --no-hashes --format requirements-txt --output-file /tmp/req.txt
+          pip-audit --strict --progress-spinner=off -r /tmp/req.txt \
+            --ignore-vuln PYSEC-2026-4403 \
+            --ignore-vuln PYSEC-2026-4404 \
+            --ignore-vuln PYSEC-2026-4405 \
+            --ignore-vuln PYSEC-2026-4406
       - run: bandit -c pyproject.toml -r backend/ -ll
 
   # ── Backend Tests (pytest-split 按历史耗时自动分片, 每个 shard 内 xdist worksteal 并行) ──
@@ -247,8 +273,12 @@ jobs:
         shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     steps:
       - uses: actions/checkout@v4
+      - name: Install uv (容器镜像内未预装)
+        run: python3 -m pip install --quiet --disable-pip-version-check uv
       - name: Install dependencies
         run: pip install uv --quiet && uv sync --frozen --all-extras --quiet
+      - name: Expose uv venv on PATH
+        run: echo "$PWD/.venv/bin" >> $GITHUB_PATH
       - name: Run unit tests (shard ${{ matrix.shard }} of 10)
         shell: bash
         env:
@@ -343,6 +373,8 @@ jobs:
           cache: uv
           cache-dependency-path: uv.lock
       - run: pip install uv --quiet && uv sync --frozen --all-extras --quiet
+      - name: Expose uv venv on PATH
+        run: echo "$PWD/.venv/bin" >> $GITHUB_PATH
       - name: Download coverage report
         uses: actions/download-artifact@v4
         with:
@@ -442,6 +474,8 @@ jobs:
           cache: uv
           cache-dependency-path: uv.lock
       - run: pip install uv --quiet && uv sync --frozen --all-extras --quiet
+      - name: Expose uv venv on PATH
+        run: echo "$PWD/.venv/bin" >> $GITHUB_PATH
       - name: Preflight check
         run: DATABASE_URL=postgresql+asyncpg://postgres:postgres@localhost:5432/backend PYTHONPATH=backend/src python3 scripts/dev/preflight.py
       - name: Start backend
@@ -524,14 +558,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "${{ env.PYTHON_VERSION }}"
-          cache: uv
-          cache-dependency-path: uv.lock
       - uses: actions/setup-node@v4
         with:
           node-version: "${{ env.NODE_VERSION }}"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: pip install uv --quiet && uv sync --frozen --all-extras --quiet
+      - name: Expose uv venv on PATH
+        run: echo "$PWD/.venv/bin" >> $GITHUB_PATH
       - run: npm ci --prefer-offline --no-audit
         working-directory: frontend
       - run: npx playwright install chromium --with-deps
@@ -674,6 +708,8 @@ jobs:
           cache: uv
           cache-dependency-path: uv.lock
       - run: pip install uv --quiet && uv sync --frozen --all-extras --quiet
+      - name: Expose uv venv on PATH
+        run: echo "$PWD/.venv/bin" >> $GITHUB_PATH
       - run: pip install locust --quiet
       - name: Start backend
         run: |

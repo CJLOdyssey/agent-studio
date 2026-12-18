@@ -101,11 +101,11 @@ describe('MCPFormModal', { tags: ['unit'] }, () => {
     expect(props.onClose).toHaveBeenCalledOnce();
   });
 
-  it('calls onClose when overlay clicked', () => {
+  it('does not call onClose when overlay clicked', () => {
     const { props } = renderModal();
     const overlay = document.querySelector('.fixed.inset-0') as HTMLElement;
     fireEvent.click(overlay);
-    expect(props.onClose).toHaveBeenCalledOnce();
+    expect(props.onClose).not.toHaveBeenCalled();
   });
 
   it('does not call onClose when modal content clicked', () => {

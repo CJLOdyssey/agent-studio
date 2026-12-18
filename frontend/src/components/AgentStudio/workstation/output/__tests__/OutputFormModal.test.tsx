@@ -162,7 +162,7 @@ describe('OutputFormModal', { tags: ['unit'] }, () => {
     expect(onClose).toHaveBeenCalled();
   });
 
-  it('closes on overlay click', () => {
+  it('does not close on overlay click', () => {
     const onClose = vi.fn();
     const { container } = render(
       <OutputFormModal
@@ -177,7 +177,7 @@ describe('OutputFormModal', { tags: ['unit'] }, () => {
     const overlay = container.querySelector('[role="dialog"]')?.parentElement;
     expect(overlay).toBeDefined();
     fireEvent.click(overlay!);
-    expect(onClose).toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('does not close when clicking modal content', () => {
