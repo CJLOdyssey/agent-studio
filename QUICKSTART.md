@@ -97,6 +97,29 @@ docker compose -f docker/compose.base.yml -f docker/compose.prod.yml up -d --for
 
 ---
 
+## 4. 🚀 PaaS 一键部署
+
+> 仓库根目录的 `render.yaml`（Render Blueprint）拉起 Postgres + API + Celery；
+> 导入后在 Dashboard 补 secrets（Upstash Redis 连接串、API keys）。
+
+```bash
+# render.com → Dashboard → New + Blueprint → 指向本仓库根目录
+# 前端挂 Vercel / Netlify（SPA 静态 + rewrites 到后端域名），
+# CORS_ORIGIN 填前端域名
+```
+
+| 服务 | 平台 |
+|------|------|
+| 数据库 | Render Postgres（镜像 compose 的 pgvector/pg16） |
+| Redis | Upstash（serverless，串填 REDIS_URL） |
+| 后端 API / Celery / beat | Render worker/web（Docker，部署自动跑迁移） |
+| 前端 | Vercel / Netlify（SPA 静态） |
+
+> Railway / Fly.io：`railway launch` / `fly launch` 从仓库根起
+> （monorepo 需各服务指定 rootDir）。
+
+---
+
 ## ⚙️ 注意事项
 
 - 混合模式启动前需先安装依赖（唯一来源：pyproject.toml + uv.lock）：

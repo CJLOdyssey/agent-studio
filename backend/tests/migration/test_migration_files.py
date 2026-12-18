@@ -8,6 +8,6 @@ def test_migration_files_have_revision():
         return  # Skip if no migrations yet
 
     for f in versions_dir.glob("*.py"):
-        content = f.read_text()
+        content = f.read_text(encoding="utf-8")
         assert "revision" in content, f"{f.name} missing revision"
         assert "down_revision" in content, f"{f.name} missing down_revision"

@@ -1,0 +1,89 @@
+# Render Blueprint（render.com → Dashboard → New + Blueprint → 指向仓库根目录）
+# secrets 在导入后于 Dashboard 补齐（下方 sync: false 项）
+#
+#   - 镜像与 compose 共用 docker/Dockerfile（pyproject.toml + uv.lock）
+#   - 后端 ENTRYPOINT（scripts/dev/docker-entrypoint.sh）先跑 alembic
+#     upgrade head，每次部署自动迁移
+#   - Redis 用 Upstash（rediss:// 串填 REDIS_URL / CELERY_* 三处）
+#   - 前端不在此文件构建：SPA 静态挂 Vercel/Netlify（rewrites 到后端域名）
+
+services:
+  # ── Postgres（镜像 compose 的 pgvector/pg16）──────────────────────
+  - type: postgres
+    name: agent-studio-db
+
+  # ── 后端 API ────────────────────────────────────────────────────────
+  - type: web
+    name: agent-studio-api
+    env: docker
+    rootDir: .
+    dockerfilePath: docker/Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        sync: false   # Dashboard → Postgres → Internal 连接串，拼上 +asyncpg
+      - key: CELERY_BROKER_URL
+        sync: false   # 同 REDIS_URL
+      - key: CELERY_RESULT_BACKEND
+        sync: false   # 同 REDIS_URL
+      - key: REDIS_URL
+        sync: false   # Upstash rediss:// 串
+      - key: DEEPSEEK_API_KEY
+        sync: false
+      - key: KEY_VAULT_SECRET
+        sync: false
+      - key: AUTH_SECRET
+        sync: false
+      - key: OPENAI_BASE_URL
+        value: https://api.deepseek.com
+      - key: OPENAI_MODEL
+        value: deepseek-v4-flash
+      - key: LOG_LEVEL
+        value: INFO
+      - key: CHECKPOINTER_BACKEND
+        value: postgres
+      - key: CHECKPOINTER_DSN
+        sync: false   # 同 DATABASE_URL（同步驱动格式）
+      - key: CORS_ORIGIN
+        sync: false   # 前端域名，如 https://agent-studio.example.com
+      - key: MAX_ROUNDS
+        value: "5"
+      - key: TEMPERATURE
+        value: "0.7"
+
+  # ── Celery worker（监控评估 / 审计清理等定时任务）────────────────────
+  - type: worker
+    name: agent-studio-celery
+    env: docker
+    rootDir: .
+    dockerfilePath: docker/Dockerfile
+    command: celery -A broker worker --loglevel=INFO --concurrency=2 --pool=threads
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: CELERY_BROKER_URL
+        sync: false
+      - key: CELERY_RESULT_BACKEND
+        sync: false
+      - key: LOG_LEVEL
+        value: INFO
+
+  # ── Celery beat（定时调度；与 worker 同一镜像，compose 亦同） ──────────
+  - type: worker
+    name: agent-studio-celery-beat
+    env: docker
+    rootDir: .
+    dockerfilePath: docker/Dockerfile
+    command: celery -A broker beat --loglevel=INFO
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: CELERY_BROKER_URL
+        sync: false
+      - key: CELERY_RESULT_BACKEND
+        sync: false

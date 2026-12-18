@@ -51,6 +51,14 @@ Element.prototype.scrollIntoView = vi.fn();
 Element.prototype.scrollTo = vi.fn();
 Object.defineProperty(window, 'matchMedia', { writable: true, value: vi.fn().mockImplementation((query: string) => ({ matches: false, media: query, onchange: null, addListener: vi.fn(), removeListener: vi.fn(), addEventListener: vi.fn(), removeEventListener: vi.fn(), dispatchEvent: vi.fn() })) });
 
+// jsdom 31.3.0 将 BlobImpl 内部字段 `_buffer` 改为 `_bytes`，而 Vitest 4.1.11 的
+// jsdom 兼容层仍读取 `blob[impl]._buffer`，导致 URL.createObjectURL 抛
+// "TypeError: Cannot read properties of undefined (reading '_buffer')"。
+// 测试环境无需真实 blob URL，直接桩掉这两个 API。
+let blobUrlSeq = 0;
+URL.createObjectURL = () => `blob:mock-${++blobUrlSeq}`;
+URL.revokeObjectURL = () => {};
+
 // ECharts 需要 canvas mock
 const mockCtx = {
   fillRect: vi.fn(),
